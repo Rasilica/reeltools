@@ -1,0 +1,21 @@
+{
+  "name": "reeltools",
+  "version": "0.1.0",
+  "description": "Local PCM and RGBA processing in Rust and WebAssembly",
+  "license": "MIT",
+  "type": "module",
+  "repository": "github:Rasilica/reeltools",
+  "homepage": "https://rasilica.github.io/reeltools/",
+  "exports": {
+    ".": "./target/browser/reeltools.mjs",
+    "./reeltools.wasm": "./target/browser/reeltools.wasm"
+  },
+  "files": [
+    "target/browser/reeltools.mjs",
+    "target/browser/reeltools.wasm",
+    "README.ko.md"
+  ],
+  "scripts": {
+    "prepack": "node -e \"for (const file of Object.values(require('./package.json').exports)) require('node:fs').accessSync(file)\""
+  }
+}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>reeltools · 로컬 미디어 도구</title>
+  <style>/* STYLES */</style>
+</head>
+<body>
+  <header>
+    <strong class="name">reeltools</strong>
+    <span class="local"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg>이 기기에서만 처리</span>
+  </header>
+  <div class="workspace">
+    <nav aria-label="미디어 도구">
+      <div id="rail"></div>
+      <label id="compact">도구 선택<select id="tool"></select></label>
+    </nav>
+    <main>
+      <h1 id="title">무음 구간 찾기</h1>
+      <p id="hint"></p>
+      <form id="form">
+        <fieldset id="controls" disabled>
+          <legend class="sr">원본 파일과 처리 설정</legend>
+          <div class="source" id="source">
+            <div class="identity">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM13 2v7h7M8 13h8M8 17h5"/></svg>
+              <div><strong id="filename">파일 선택</strong><small id="format"></small></div>
+            </div>
+            <input type="file" id="input" hidden>
+            <button type="button" id="choose">파일 선택</button>
+          </div>
+          <div class="source" id="music" hidden>
+            <div class="identity"><div><strong id="bedname">배경음 파일</strong><small>원음과 같은 형식의 f32le</small></div></div>
+            <input type="file" id="backing" accept=".pcm,.f32le,.f32,.raw" hidden>
+            <button type="button" id="choose-bed">배경음 선택</button>
+          </div>
+          <div class="parameters">
+            <div id="audio-fields" class="fields">
+              <label>샘플 레이트 (Hz)<input id="rate" type="number" min="100" max="768000" value="48000" required inputmode="numeric"></label>
+              <label>채널 수<input id="channels" type="number" min="1" max="32" value="2" required inputmode="numeric"></label>
+            </div>
+            <div id="image-fields" class="fields" hidden>
+              <label>너비 (px)<input type="number" id="width" value="1920" min="1" max="16384" required inputmode="numeric"></label>
+              <label>높이 (px)<input type="number" id="height" value="1080" min="1" max="16384" required inputmode="numeric"></label>
+              <label id="strength"><span id="unit">타일 (px)</span><input id="amount" type="number" value="14" min="1" max="16384" required inputmode="numeric"></label>
+              <label id="key-field" hidden>제거할 색<select id="key"><option value="green">녹색</option><option value="blue">파란색</option></select></label>
+            </div>
+            <button id="run" type="submit">분석하기</button>
+          </div>
+          <div id="region" hidden>
+            <label class="check"><input type="checkbox" id="limit" aria-controls="area">선택 영역에만 적용 (px)</label>
+            <div id="area" hidden>
+              <label>왼쪽 X<input type="number" id="left" value="0" min="0" max="16383" required inputmode="numeric"></label>
+              <label>위쪽 Y<input type="number" id="top" value="0" min="0" max="16383" required inputmode="numeric"></label>
+              <label>영역 너비<input type="number" id="area-width" min="1" max="16384" required inputmode="numeric"></label>
+              <label>영역 높이<input type="number" id="area-height" min="1" max="16384" required inputmode="numeric"></label>
+            </div>
+          </div>
+          <button id="example" type="button">예제 불러오기</button>
+        </fieldset>
+      </form>
+      <div class="busy" id="busy" hidden><progress id="progress" aria-label="처리 진행률" value="0" max="1"></progress><button id="cancel" type="button">취소</button></div>
+      <p id="status" role="status">로컬 처리 엔진을 준비하고 있습니다.</p>
+      <p id="error" role="alert" hidden></p>
+      <section id="result" hidden aria-labelledby="summary">
+        <div class="report"><h2 id="summary"></h2><a id="download" download>결과 저장</a></div>
+        <div id="plot" hidden><canvas id="wave" width="1440" height="216" aria-label="오디오 파형"></canvas><div class="scale" id="scale"></div></div>
+        <div id="pictures" hidden>
+          <figure><figcaption>원본</figcaption><canvas id="before"></canvas></figure>
+          <figure><figcaption>처리 결과</figcaption><canvas id="after"></canvas></figure>
+        </div>
+        <table id="table" hidden>
+          <caption class="sr">삭제할 수 있는 무음 구간</caption>
+          <thead><tr><th scope="col">구간</th><th scope="col">시작</th><th scope="col">끝</th><th scope="col">길이</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="detail"></p>
+      </section>
+    </main>
+  </div>
+  <script type="module">/* MODULE */</script>
+</body>
+</html>

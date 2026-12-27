@@ -1,0 +1,18 @@
+[package]
+name = "reeltools"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Streaming audio analysis, edits and frame effects for local media"
+repository = "https://github.com/Rasilica/reeltools"
+homepage = "https://rasilica.github.io/reeltools/"
+include = ["src/**", "tests/*.rs", "README*.md", "LICENSE", "Cargo.lock"]
+
+[workspace]
+members = ["web"]
+default-members = ["."]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
