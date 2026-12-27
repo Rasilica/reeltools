@@ -1,10 +1,25 @@
-# reeltools
+<h1 align="center">reeltools</h1>
+<p align="center">Rust 도구 8개로 오디오와 이미지 프레임을 기기에서 처리합니다.</p>
+<p align="center">
+  <img alt="release v0.1.0" src="https://img.shields.io/badge/release-v0.1.0-087f70?style=flat-square">
+  <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-526378?style=flat-square">
+  <img alt="language Rust" src="https://img.shields.io/badge/language-Rust-3568a5?style=flat-square">
+  <img alt="target WASM" src="https://img.shields.io/badge/target-WASM-7857a2?style=flat-square">
+</p>
+<p align="center">
+  <a href="https://rasilica.github.io/reeltools/"><img src="docs/demo.png" width="540" alt="reeltools · Rust 도구 8개로 오디오와 이미지 프레임을 기기에서 처리합니다."></a>
+</p>
+<p align="center">
+  <strong><a href="https://rasilica.github.io/reeltools/">데모 실행</a></strong> ·
+  <a href="https://github.com/Rasilica/reeltools/releases/tag/v0.1.0">다운로드</a> ·
+  <a href="README.md">English</a>
+</p>
 
-[English](README.md) · [웹 데모](https://rasilica.github.io/reeltools/) · [v0.1.0 다운로드](https://github.com/Rasilica/reeltools/releases/tag/v0.1.0)
+f32le 오디오나 RGBA8 프레임을 다루는 개발자를 위한 도구입니다. 내장 예제로 시작하세요.
 
-CLI는 `cargo install --git https://github.com/Rasilica/reeltools --tag v0.1.0 --locked reeltools`로 설치합니다. JavaScript에서는 릴리스에서 `reeltools-0.1.0.tgz`를 받아 `npm install ./reeltools-0.1.0.tgz`로 설치하고 `reeltools`에서 `loadReelTools`를 가져옵니다. WASM은 모듈 옆에 두거나 바이트를 직접 전달하세요. 저장소에서 패키지를 만들려면 웹 빌드 후 `npm pack`을 실행합니다.
-
-오디오 분석과 보정, 이미지 효과 8개를 같은 Rust 코드로 처리합니다. 파일은 이 기기에서만 읽습니다. 실행할 때 편집기나 서버, 외부 코덱 프로그램이 필요하지 않습니다.
+```sh
+cargo install --git https://github.com/Rasilica/reeltools --tag v0.1.0 --locked reeltools
+```
 
 ## 바로 사용하기
 
@@ -44,7 +59,17 @@ CLI는 `cargo install --git https://github.com/Rasilica/reeltools --tag v0.1.0 -
 
 이미지 명령 끝의 `X Y 너비 높이`는 왼쪽 위가 원점인 선택 영역입니다. 생략하면 전체에 적용합니다. HTML에서도 **선택 영역에만 적용**을 켜고 좌표와 크기를 입력할 수 있습니다. 미리보기는 첫 프레임입니다. CLI는 오디오를 4,096프레임씩 읽고 이미지는 한 번에 한 프레임을 처리합니다. 흐림에는 추가로 한 줄 분량의 공간을 씁니다.
 
+## 도구
+
+**오디오** · 무음 탐지, 피크 측정, 음량 보정, 잡음 억제, 배경음 자동 조절
+
+**프레임** · 모자이크, 흐림, 크로마키
+
 ## Rust와 브라우저에서 사용하기
+
+`src/main.rs` → `src/lib.rs` ← `web/`
+
+JavaScript에서는 릴리스에서 `reeltools-0.1.0.tgz`를 받아 `npm install ./reeltools-0.1.0.tgz`로 설치하고 `reeltools`에서 `loadReelTools`를 가져옵니다. WASM은 모듈 옆에 두거나 바이트를 직접 전달하세요. 저장소에서 패키지를 만들려면 웹 빌드 후 `npm pack`을 실행합니다.
 
 Cargo에서 `reeltools = { path = "reeltools" }`로 소스 폴더를 지정합니다. `Analysis::push`의 첫 인자는 초가 아닌 시작 샘플 프레임입니다. 입력이 끊기거나 유효하지 않은 샘플을 만나면 그 지점을 가로질러 무음을 판정하지 않습니다. `audio::peak`로 블록 하나의 피크를 확인할 수 있습니다.
 

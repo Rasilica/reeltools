@@ -1,10 +1,25 @@
-# reeltools
+<h1 align="center">reeltools</h1>
+<p align="center">Process raw audio and image frames locally with eight Rust tools.</p>
+<p align="center">
+  <img alt="release v0.1.0" src="https://img.shields.io/badge/release-v0.1.0-087f70?style=flat-square">
+  <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-526378?style=flat-square">
+  <img alt="language Rust" src="https://img.shields.io/badge/language-Rust-3568a5?style=flat-square">
+  <img alt="target WASM" src="https://img.shields.io/badge/target-WASM-7857a2?style=flat-square">
+</p>
+<p align="center">
+  <a href="https://rasilica.github.io/reeltools/"><img src="docs/demo.png" width="540" alt="reeltools · Process raw audio and image frames locally with eight Rust tools."></a>
+</p>
+<p align="center">
+  <strong><a href="https://rasilica.github.io/reeltools/">Try the demo</a></strong> ·
+  <a href="https://github.com/Rasilica/reeltools/releases/tag/v0.1.0">Downloads</a> ·
+  <a href="README.ko.md">한국어</a>
+</p>
 
-[한국어](README.ko.md) · [Try the demo](https://rasilica.github.io/reeltools/) · [Download v0.1.0](https://github.com/Rasilica/reeltools/releases/tag/v0.1.0)
+For developers working with f32le audio or RGBA8 frames. Try the built-in samples.
 
-Install the CLI with `cargo install --git https://github.com/Rasilica/reeltools --tag v0.1.0 --locked reeltools`. For JavaScript, download `reeltools-0.1.0.tgz` from the release and run `npm install ./reeltools-0.1.0.tgz`. Import `loadReelTools` from `reeltools`. Serve the bundled WASM next to the module or supply its bytes explicitly. To package from the source checkout, run `npm pack` after the web build.
-
-Eight audio and image tools share a Rust implementation. Files stay on your device. The CLI and offline page run without an editor, server or external codec program.
+```sh
+cargo install --git https://github.com/Rasilica/reeltools --tag v0.1.0 --locked reeltools
+```
 
 ## Get started
 
@@ -44,7 +59,17 @@ Run these commands from the unpacked folder. For a source build use `./target/re
 
 Append an optional `X Y WIDTH HEIGHT` rectangle to any image command. The origin is the top left. By default the entire frame is processed. The offline page also accepts a rectangle and previews the first frame. The CLI reads blocks of 4,096 sample frames or one RGBA frame at a time. Blur uses one additional line of scratch space.
 
+## Tools
+
+**Audio** · silence detection, peak measurement, normalization, noise gate, ducking
+
+**Frames** · mosaic, blur, chroma key
+
 ## Rust and browser integration
+
+`src/main.rs` → `src/lib.rs` ← `web/`
+
+For JavaScript, download `reeltools-0.1.0.tgz` from the release and run `npm install ./reeltools-0.1.0.tgz`. Import `loadReelTools` from `reeltools`. Serve the bundled WASM next to the module or supply its bytes explicitly. To package from the source checkout, run `npm pack` after the web build.
 
 Add `reeltools = { path = "reeltools" }` to your Cargo dependencies, adjusting the source path as needed. The first argument to `Analysis::push` is the starting sample frame. A discontinuity or a non-finite sample breaks a pause. Use `audio::peak` to check an isolated block.
 
