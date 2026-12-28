@@ -28,7 +28,7 @@ cargo install --git https://github.com/Rasilica/reeltools --tag v0.1.0 --locked 
 **파일 선택**을 누르고 원본의 샘플 레이트와 채널 수 또는 화면 크기를 입력한 뒤 실행하세요. 형식 정보가 파일에 들어 있지 않으므로 값을 직접 확인해야 합니다. 저장 링크를 눌러 결과를 받습니다. 32 MiB를 넘는 PCM·RGBA 출력은 파일에 직접 쓰는 브라우저 기능이 필요합니다. 지원하지 않으면 아래 CLI를 사용하세요. 무음·피크 분석에는 이 제한이 없습니다.
 
 - 오디오는 헤더 없는 리틀 엔디언 32비트 실수 PCM(`f32le`)입니다. 한 시점의 모든 채널을 차례로 기록합니다. 100~768,000 Hz, 1~32채널을 받습니다.
-- 이미지는 한 픽셀에 빨강·초록·파랑·알파 각 1바이트인 RGBA8입니다. 색에 알파를 미리 곱하지 않으며 행 사이에 여백이 없습니다. 같은 크기의 프레임을 연속으로 넣을 수 있습니다. 각 변은 최대 16,384픽셀, 한 프레임은 최대 6,400만 픽셀입니다.
+- 이미지는 한 픽셀을 빨강·초록·파랑·알파 각 1바이트로 표현하는 RGBA8입니다. 색에 알파를 미리 곱하지 않으며 행 사이에 여백이 없습니다. 같은 크기의 프레임을 연속으로 넣을 수 있습니다. 각 변은 최대 16,384픽셀, 한 프레임은 최대 6,400만 픽셀입니다.
 - MP4·MP3·WAV·PNG 같은 파일은 먼저 원시 데이터로 디코딩해야 합니다. 확장자만 바꿔서는 사용할 수 없습니다.
 
 ## 명령줄
@@ -52,7 +52,7 @@ cargo install --git https://github.com/Rasilica/reeltools --tag v0.1.0 --locked 
 | `peak` | 가장 큰 샘플의 절댓값과 보정 배율을 구합니다. 예를 들어 `{"peak":0.5,"gain":1.78}`입니다. |
 | `normalize` | 지정한 파일을 두 번 읽습니다. 피크 목표는 0.89, 최대 증폭은 8배입니다. 피크가 0.005 미만이면 그대로 둡니다. |
 | `gate` | 약 10ms 단위로 RMS가 0.008 미만인 부분의 음량을 부드럽게 4%까지 낮춥니다. |
-| `duck` | 같은 형식의 배경음을 원음과 합칩니다. 원음 RMS가 0.02 이상이면 배경음 목표를 25%로 낮춥니다. 짧은 배경음 뒤는 무음으로 채우고 긴 배경음은 원음 길이에서 끝냅니다. |
+| `duck` | 같은 형식의 배경음을 원음과 합칩니다. 원음 RMS가 0.02 이상이면 배경음 목표를 25%로 낮춥니다. 배경음이 짧으면 남은 부분을 무음으로 채우고 길면 원음 길이에 맞춰 끝냅니다. |
 | `mosaic` | 픽셀 단위 타일 크기를 지정합니다. 타일의 평균 RGB를 적용하고 알파를 유지합니다. |
 | `blur` | 픽셀 단위 반경을 지정합니다. 가로·세로 평균을 내며 지정 영역 밖은 읽지 않습니다. |
 | `key` | `green` 또는 `blue`가 다른 두 색보다 얼마나 강한지에 따라 알파를 줄입니다. |
@@ -69,7 +69,7 @@ cargo install --git https://github.com/Rasilica/reeltools --tag v0.1.0 --locked 
 
 `src/main.rs` → `src/lib.rs` ← `web/`
 
-JavaScript에서는 릴리스에서 `reeltools-0.1.0.tgz`를 받아 `npm install ./reeltools-0.1.0.tgz`로 설치하고 `reeltools`에서 `loadReelTools`를 가져옵니다. WASM은 모듈 옆에 두거나 바이트를 직접 전달하세요. 저장소에서 패키지를 만들려면 웹 빌드 후 `npm pack`을 실행합니다.
+JavaScript에서 사용하려면 릴리스에서 `reeltools-0.1.0.tgz`를 받아 `npm install ./reeltools-0.1.0.tgz`로 설치하고 `reeltools`에서 `loadReelTools`를 가져옵니다. WASM은 모듈 옆에 두거나 바이트를 직접 전달하세요. 저장소에서 패키지를 만들려면 웹 빌드 후 `npm pack`을 실행합니다.
 
 Cargo에서 `reeltools = { path = "reeltools" }`로 소스 폴더를 지정합니다. `Analysis::push`의 첫 인자는 초가 아닌 시작 샘플 프레임입니다. 입력이 끊기거나 유효하지 않은 샘플을 만나면 그 지점을 가로질러 무음을 판정하지 않습니다. `audio::peak`로 블록 하나의 피크를 확인할 수 있습니다.
 
@@ -90,7 +90,7 @@ fn main() -> std::io::Result<()> {
 }
 ```
 
-브라우저 앱에 `reeltools.mjs`와 `reeltools.wasm`를 나란히 복사하세요. 기본 로더는 모듈 옆의 WASM을 읽습니다. 바이트를 이미 갖고 있다면 `loadReelTools(bytes)`로 전달합니다. 아래에서 `pcm`과 `background`는 같은 길이의 `Float32Array`, `rgba`는 한 프레임의 `Uint8Array` 또는 `Uint8ClampedArray`입니다.
+브라우저 앱에 `reeltools.mjs`와 `reeltools.wasm` 파일을 나란히 복사하세요. 기본 로더는 모듈 옆의 WASM을 읽습니다. 바이트를 이미 갖고 있다면 `loadReelTools(bytes)`로 전달합니다. 아래에서 `pcm`과 `background`는 같은 길이의 `Float32Array`, `rgba`는 한 프레임의 `Uint8Array` 또는 `Uint8ClampedArray`입니다.
 
 ```js
 import { loadReelTools } from './reeltools.mjs'
